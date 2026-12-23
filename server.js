@@ -1,21 +1,26 @@
 
 const express = require("express");
+const path = require("path");
 
 const app = express();
 
 app.use(express.json());
-app.use(express.static("public"));
+
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
 app.get("/api/status", (req, res) => {
   res.json({
     name: "TIMI GAMING AI",
-    status: "ONLINE",
-    message: "Your gaming assistant is ready!"
+    status: "ONLINE"
   });
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("TIMI GAMING AI running on port " + PORT);
+  console.log("TIMI GAMING AI ONLINE on port " + PORT);
 });
