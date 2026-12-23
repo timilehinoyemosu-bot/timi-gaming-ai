@@ -1,0 +1,40 @@
+
+const express = require("express");
+const OpenAI = require("openai");
+
+const app = express();
+const ai = new OpenAI({
+    apiKey: process.env.OPENAI_API_KEY
+});
+
+app.use(express.json());
+app.use(express.static("public"));
+
+app.post("/chat", async (req, res) => {
+    try {
+        const response = await ai.responses.create({
+            model: "gpt-6-luna",
+            instructions: `
+You are TIMI, a friendly futuristic gaming AI.
+You help with gaming, coding, technology and general questions.
+Be intelligent, helpful, clear and conversational.
+Remember context provided in the current conversation.
+`,
+            input: req.body.messages.slice(-20)
+        });
+
+        res.json({
+            reply: response.output_text
+        });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: "AI brain failed to respond."
+        });
+    }
+});
+
+app.listen(3000, () => {
+    console.log("TIMI AI is running on port 3000");
+});
