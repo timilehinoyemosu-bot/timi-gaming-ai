@@ -3,13 +3,24 @@ const form = document.getElementById("chat-form");
 const input = document.getElementById("message");
 const messages = document.getElementById("messages");
 
+let history = JSON.parse(localStorage.getItem("timiHistory") || "[]");
+
 function addMessage(text, sender) {
   const div = document.createElement("div");
   div.className = sender;
   div.textContent = text;
   messages.appendChild(div);
   messages.scrollTop = messages.scrollHeight;
+  return div;
 }
+
+// Restore previous chat
+history.forEach(msg => {
+  addMessage(
+    (msg.role === "user" ? "YOU: " : "TIMI: ") + msg.content,
+    msg.role === "user" ? "user" : "bot"
+  );
+});
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -20,7 +31,12 @@ form.addEventListener("submit", async (e) => {
   addMessage("YOU: " + message, "user");
   input.value = "";
 
-  addMessage("TIMI is thinking... ⚡", "bot");
+  history.push({
+    role: "user",
+    content: message
+  });
+
+  const thinking = addMessage("TIMI is thinking... ⚡", "bot");
 
   try {
     const response = await fetch("/chat", {
@@ -28,15 +44,27 @@ form.addEventListener("submit", async (e) => {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ message })
+      body: JSON.stringify({
+        message,
+        history: history.slice(-20)
+      })
     });
 
     const data = await response.json();
 
-    messages.lastChild.textContent = "TIMI: " + data.reply;
+    thinking.textContent = "TIMI: " + data.reply;
+
+    history.push({
+      role: "assistant",
+      content: data.reply
+    });
+
+    localStorage.setItem(
+      "timiHistory",
+      JSON.stringify(history.slice(-40))
+    );
 
   } catch (error) {
-    messages.lastChild.textContent =
-      "TIMI: Connection error. Try again.";
+    thinking.textContent = "TIMI: Connection error. Try again.";
   }
 });
