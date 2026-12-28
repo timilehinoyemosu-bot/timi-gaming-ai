@@ -4,7 +4,16 @@ const input = document.getElementById("message");
 const messages = document.getElementById("messages");
 
 let history = JSON.parse(localStorage.getItem("timiHistory") || "[]");
+const newChatBtn = document.getElementById("new-chat");
 
+newChatBtn.addEventListener("click", () => {
+  history = [];
+
+  localStorage.removeItem("timiHistory");
+
+  messages.innerHTML =
+    '<div class="bot">TIMI: New chat started! What do you need? ⚡</div>';
+});
 function addMessage(text, sender) {
   const div = document.createElement("div");
   div.className = sender;
