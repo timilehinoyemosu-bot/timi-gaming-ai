@@ -4,7 +4,7 @@ const path = require("path");
 
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: "50kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/", (req, res) => {
@@ -29,6 +29,15 @@ app.post("/chat", async (req, res) => {
       });
     }
 
+    const history = Array.isArray(req.body.history)
+      ? req.body.history
+          .filter(msg =>
+            ["user", "assistant"].includes(msg.role) &&
+            typeof msg.content === "string"
+          )
+          .slice(-20)
+      : [];
+
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
       {
@@ -43,12 +52,9 @@ app.post("/chat", async (req, res) => {
           messages: [
             {
               role: "system",
-              content: "You are TIMI GAMING AI, a friendly gaming assistant. Help with Free Fire, gaming tips, coding, technology and general questions. Be smart, friendly and clear."
+              content: "You are TIMI GAMING AI, a friendly gaming assistant. Help with Free Fire, gaming tips, coding, technology and general questions. Be smart, friendly and clear. Remember the context of the conversation and use earlier messages to answer follow-up questions."
             },
-            {
-              role: "user",
-              content: message
-            }
+            ...history
           ]
         })
       }
@@ -75,7 +81,7 @@ app.post("/chat", async (req, res) => {
     console.error("Server Error:", error.message);
 
     res.status(500).json({
-      reply: "Connection error: " + error.message
+      reply: "Connection error. Please try again."
     });
   }
 });
