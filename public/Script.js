@@ -61,8 +61,19 @@ form.addEventListener("submit", async (e) => {
 
     const data = await response.json();
 
-    thinking.textContent = "TIMI: " + data.reply;
+    thinking.textContent = "TIMI: ";
 
+let i = 0;
+
+function typeReply() {
+  if (i < data.reply.length) {
+    thinking.textContent += data.reply.charAt(i);
+    i++;
+    setTimeout(typeReply, 15);
+  }
+}
+
+typeReply();
     history.push({
       role: "assistant",
       content: data.reply
