@@ -125,3 +125,26 @@ button:hover {
     padding: 12px;
   }
 }
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  color: cyan;
+  font-weight: bold;
+}
+
+#new-chat {
+  background: transparent;
+  color: cyan;
+  border: 1px solid cyan;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#new-chat:hover {
+  background: cyan;
+  color: black;
+  box-shadow: 0 0 15px cyan;
+}
