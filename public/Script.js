@@ -109,3 +109,38 @@ voiceBtn.addEventListener("click", () => {
   speechSynthesis.cancel();
   speechSynthesis.speak(speech);
 });
+const micBtn = document.getElementById("mic-btn");
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  micBtn.addEventListener("click", () => {
+    recognition.start();
+    micBtn.textContent = "🎤 LISTENING...";
+  });
+
+  recognition.onresult = (event) => {
+    input.value = event.results[0][0].transcript;
+    micBtn.textContent = "🎤 MIC";
+  };
+
+  recognition.onend = () => {
+    micBtn.textContent = "🎤 MIC";
+  };
+
+  recognition.onerror = () => {
+    micBtn.textContent = "🎤 MIC";
+    alert("Microphone error. Try again!");
+  };
+
+} else {
+  micBtn.textContent = "MIC NOT SUPPORTED";
+}
