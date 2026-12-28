@@ -88,3 +88,24 @@ typeReply();
     thinking.textContent = "TIMI: Connection error. Try again.";
   }
 });
+const voiceBtn = document.getElementById("voice-btn");
+
+voiceBtn.addEventListener("click", () => {
+  const lastReply = [...history]
+    .reverse()
+    .find(msg => msg.role === "assistant");
+
+  if (!lastReply) {
+    alert("TIMI has not replied yet!");
+    return;
+  }
+
+  const speech = new SpeechSynthesisUtterance(lastReply.content);
+
+  speech.lang = "en-US";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+});
