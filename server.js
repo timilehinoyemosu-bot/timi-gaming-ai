@@ -1,6 +1,5 @@
 
 const express = require("express");
-const OpenAI = require("openai");
 const path = require("path");
 
 const app = express();
@@ -14,11 +13,11 @@ app.get("/", (req, res) => {
 
 app.post("/chat", async (req, res) => {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
     if (!apiKey) {
       return res.status(500).json({
-        reply: "AI key is missing. Check Render settings."
+        reply: "OpenRouter key missing. Check Render Environment."
       });
     }
 
@@ -30,23 +29,53 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    const ai = new OpenAI({ apiKey });
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "X-Title": "TIMI GAMING AI"
+        },
+        body: JSON.stringify({
+          model: "openrouter/free",
+          messages: [
+            {
+              role: "system",
+              content: "You are TIMI GAMING AI, a friendly gaming assistant. Help with Free Fire, gaming tips, coding, technology and general questions. Be smart, friendly and clear."
+            },
+            {
+              role: "user",
+              content: message
+            }
+          ]
+        })
+      }
+    );
 
-    const response = await ai.responses.create({
-      model: "gpt-4.1-mini",
-      instructions: "You are TIMI GAMING AI, a friendly gaming assistant. Help users with Free Fire, gaming tips, technology, coding, and general questions. Be clear, smart, and friendly.",
-      input: message
-    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("OpenRouter Error:", response.status, data);
+
+      return res.status(response.status).json({
+        reply: "AI error " + response.status + ": " +
+          (data.error?.message || "Request failed")
+      });
+    }
+
+    const reply = data.choices?.[0]?.message?.content;
 
     res.json({
-      reply: response.output_text
+      reply: reply || "TIMI received an empty response. Try again."
     });
 
   } catch (error) {
-    console.error("AI Error:", error.message);
+    console.error("Server Error:", error.message);
 
     res.status(500).json({
-      reply: "AI connection failed. Please try again."
+      reply: "Connection error: " + error.message
     });
   }
 });
