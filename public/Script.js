@@ -55,7 +55,8 @@ form.addEventListener("submit", async (e) => {
       },
       body: JSON.stringify({
         message,
-        history: history.slice(-20)
+mode: document.getElementById("ai-mode").value,
+history: history.slice(-20)
       })
     });
 
