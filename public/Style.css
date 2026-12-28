@@ -148,3 +148,61 @@ button:hover {
   color: black;
   box-shadow: 0 0 15px cyan;
 }
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #050510;
+}
+
+.sidebar {
+  width: 220px;
+  background: #080818;
+  border-right: 1px solid cyan;
+  padding: 20px;
+  box-shadow: 0 0 20px #00ffff22;
+}
+
+.sidebar h2 {
+  color: cyan;
+  text-shadow: 0 0 15px cyan;
+}
+
+.sidebar h3 {
+  color: #aaa;
+  margin-top: 30px;
+}
+
+.sidebar button {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  background: #101025;
+  color: cyan;
+  border: 1px solid #00ffff55;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sidebar button:hover {
+  background: cyan;
+  color: black;
+  box-shadow: 0 0 15px cyan;
+}
+
+.sidebar p {
+  color: #555;
+  margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: auto;
+    border-right: none;
+    border-bottom: 1px solid cyan;
+  }
+}
